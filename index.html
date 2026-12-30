@@ -254,7 +254,6 @@ footer .wish{font:italic 400 1.2rem/1.5 'Cormorant Garamond',serif;color:#e8e0ce
     <button type="button" data-p="0.87" aria-label="Fireworks"></button>
   </div>
   <div id="bar" aria-hidden="true"></div>
-  <p id="hint">Tap the bow to begin ↑</p>
 </div></div>
 
 <main class="details">
@@ -394,7 +393,7 @@ function tick(now){requestAnimationFrame(tick);
 requestAnimationFrame(tick);
 
 
-const sc=$$(".s"),l=$("#dl"),r=$("#dr"),bow=$("#bow"),ribbon=$("#ribbon"),bowHint=$("#bowHint"),beam=$("#beam"),cover=$("#cover"),cal=$("#cal"),calSmall=cal.querySelector("small"),num=$("#num"),mon=$("#mon"),hh=$("#hh"),mm=$("#mm"),glow=$("#glow"),wk=$$(".wick"),bar=$("#bar"),hint=$("#hint"),railBtns=$$("#rail button"),photoBgs=$$(".photo-bg"),ring=$("#ring"),topbar=$("#topbar");
+const sc=$$(".s"),l=$("#dl"),r=$("#dr"),bow=$("#bow"),ribbon=$("#ribbon"),bowHint=$("#bowHint"),beam=$("#beam"),cover=$("#cover"),cal=$("#cal"),calSmall=cal.querySelector("small"),num=$("#num"),mon=$("#mon"),hh=$("#hh"),mm=$("#mm"),glow=$("#glow"),wk=$$(".wick"),bar=$("#bar"),railBtns=$$("#rail button"),photoBgs=$$(".photo-bg"),ring=$("#ring"),topbar=$("#topbar");
 let filmTop=0,filmTravel=1,lastP=-1,drawQueued=false;
 function measure(){filmTop=film.getBoundingClientRect().top+scrollY;filmTravel=Math.max(1,film.offsetHeight-stage.offsetHeight);lastP=-1}
 function scheduleDraw(){if(drawQueued)return;drawQueued=true;requestAnimationFrame(()=>{drawQueued=false;draw()})}
@@ -432,7 +431,6 @@ function draw(){
   const lampAmt=clamp((p-.39)/.09);glow.style.opacity=lampAmt;glow.style.transform=`scale(${.8+.35*lampAmt})`;
   wk.forEach((w,i)=>w.style.opacity=clamp((p-.38-i*.025)/.02));
   bar.style.transform=`scaleX(${p})`;
-  hint.style.opacity=p>.025?0:1;
   topbar.classList.toggle("solid",p>.08);
   const active=p<.09?0:p<.36?1:p<.56?2:p<.77?3:4;
   railBtns.forEach((b,i)=>b.classList.toggle("active",i===active));

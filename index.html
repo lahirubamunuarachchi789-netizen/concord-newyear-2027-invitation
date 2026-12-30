@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" class="locked"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a1633">
 <title>Concord Footwear — New Year 2027</title>
@@ -70,11 +70,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-lite);outline-
 #dl .door-num{right:20px}#dr .door-num{left:20px}
 .door-handle{position:absolute;top:50%;width:12px;height:56px;border-radius:8px;background:var(--foil);box-shadow:0 2px 10px #0009,0 0 14px #d4af5f55}
 #dl .door-handle{right:28px;translate:0 -50%}#dr .door-handle{left:28px;translate:0 -50%}
-.ribbon{position:absolute;left:0;right:0;top:calc(50% - 20px);height:40px;background:linear-gradient(#8d0d18,#e22534 38%,#b3121f 72%,#760912);border-block:2px solid var(--gold);box-shadow:0 8px 24px #0008;z-index:2}
-.bow{position:absolute;left:50%;top:calc(50% - 74px);width:220px;margin-left:-110px;z-index:3;filter:drop-shadow(0 10px 10px #0009);pointer-events:auto;cursor:pointer;transition:filter .3s}
+.ribbon{position:absolute;left:0;right:0;top:calc(50% - 100px);height:40px;background:linear-gradient(#8d0d18,#e22534 38%,#b3121f 72%,#760912);border-block:2px solid var(--gold);box-shadow:0 8px 24px #0008;z-index:2}
+.bow{position:absolute;left:50%;top:calc(50% - 154px);width:220px;margin-left:-110px;z-index:3;filter:drop-shadow(0 10px 10px #0009);pointer-events:auto;cursor:pointer;transition:filter .3s}
 .bow:hover{filter:drop-shadow(0 10px 14px #000c) brightness(1.06)}
 .bow:focus,.bow:focus-visible{outline:none}
-.bow-hint{position:absolute;left:0;right:0;top:calc(50% + 132px);margin:0;z-index:4;pointer-events:none;font:500 .68rem/1 Cinzel,serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-lite);text-shadow:0 2px 10px #000;animation:bowHintPulse 2.4s ease-in-out infinite}
+.bow-hint{position:absolute;left:0;right:0;top:calc(50% + 54px);margin:0;z-index:4;pointer-events:none;font:500 .68rem/1 Cinzel,serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-lite);text-shadow:0 2px 10px #000;animation:bowHintPulse 2.4s ease-in-out infinite}
+html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
+html.locked #rail{pointer-events:none}
 @keyframes bowHintPulse{50%{opacity:.55}}
 .lightbeam{position:absolute;inset:-30% -10%;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,#fff5d1cc 0%,#e5be6a66 24%,transparent 68%);mix-blend-mode:screen;will-change:transform,opacity}
 .s{position:absolute;inset:0;z-index:5;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 28px;opacity:0;pointer-events:none;will-change:opacity,transform}
@@ -218,7 +220,7 @@ footer .wish{font:italic 400 1.2rem/1.5 'Cormorant Garamond',serif;color:#e8e0ce
       <div class="door" id="dr"><div class="door-panel"></div><div class="door-handle"></div><div class="door-num">27</div></div>
       <div class="ribbon" id="ribbon"></div>
       <svg class="bow" id="bow" viewBox="0 0 240 210" role="button" tabindex="0" aria-label="Tap to untie the bow and open the invitation"><g fill="#c8141f" stroke="#d4af5f" stroke-width="3" stroke-linejoin="round"><path d="M112 85L62 190l27-10 14 24 30-112z"/><path d="M128 85l50 105-27-10-14 24-30-112z"/><path d="M120 76C80 20 8 18 14 68s74 36 106 8z"/><path d="M120 76c40-56 112-58 106-8s-74 36-106 8z"/><rect x="98" y="54" width="44" height="44" rx="14" fill="#e0202f"/></g></svg>
-      <p class="bow-hint" id="bowHint">Tap to Open invitation</p>
+      <p class="bow-hint" id="bowHint">Tap To Bow Open.</p>
     </div>
   </div>
 
@@ -252,7 +254,7 @@ footer .wish{font:italic 400 1.2rem/1.5 'Cormorant Garamond',serif;color:#e8e0ce
     <button type="button" data-p="0.87" aria-label="Fireworks"></button>
   </div>
   <div id="bar" aria-hidden="true"></div>
-  <p id="hint">Swipe up to begin ↑</p>
+  <p id="hint">Tap the bow to begin ↑</p>
 </div></div>
 
 <main class="details">
@@ -441,9 +443,15 @@ window.addEventListener("scroll",()=>{
   const nearBottom=(innerHeight+scrollY)>=document.documentElement.scrollHeight-40;
   if(nearBottom)stopSong();
 },{passive:true});
+const openingKeys=new Set(["ArrowDown","ArrowUp","PageDown","PageUp","Home","End"," "]);
+document.addEventListener("wheel",e=>{if(!opened)e.preventDefault()},{passive:false});
+document.addEventListener("touchmove",e=>{if(!opened)e.preventDefault()},{passive:false});
+document.addEventListener("keydown",e=>{if(!opened&&openingKeys.has(e.key))e.preventDefault()});
+addEventListener("scroll",()=>{if(!opened&&!opening&&scrollY!==0)window.scrollTo({top:0,left:0,behavior:"auto"})},{passive:true});
 function startOpening(){
   if(opening||opened)return;
   opening=true;playSong();chime();
+  document.documentElement.classList.remove("locked");
   $("#open").disabled=true;$("#open").style.opacity="0";$("#open").style.pointerEvents="none";
   bow.style.pointerEvents="none";
   const target=filmTop+filmTravel*0.16;
@@ -461,6 +469,7 @@ function startOpening(){
       opening=false;opened=true;openT=1;
       window.scrollTo({top:target,left:0,behavior:"auto"});
       root.style.scrollBehavior=prevBehavior;
+      document.documentElement.classList.remove("locked");
       scheduleDraw();
     }
   }
@@ -469,7 +478,7 @@ function startOpening(){
 $("#open").onclick=startOpening;
 bow.addEventListener("click",startOpening);
 bow.addEventListener("keydown",(e)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();startOpening();}});
-$$("#rail button").forEach(b=>b.onclick=()=>{const at=film.offsetHeight-stage.offsetHeight;window.scrollTo({top:at*parseFloat(b.dataset.p),behavior:calm?"auto":"smooth"})});
+$$("#rail button").forEach(b=>b.onclick=()=>{if(!opened)return;const at=film.offsetHeight-stage.offsetHeight;window.scrollTo({top:at*parseFloat(b.dataset.p),behavior:calm?"auto":"smooth"})});
 
 const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("in",e.isIntersecting)),{threshold:.15});
 $$(".reveal").forEach(el=>io.observe(el));

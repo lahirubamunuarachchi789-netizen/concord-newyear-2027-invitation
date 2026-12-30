@@ -74,9 +74,20 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-lite);outline-
 .bow{position:absolute;left:50%;top:calc(50% - 154px);width:220px;margin-left:-110px;z-index:3;filter:drop-shadow(0 10px 10px #0009);pointer-events:auto;cursor:pointer;transition:filter .3s}
 .bow:hover{filter:drop-shadow(0 10px 14px #000c) brightness(1.06)}
 .bow:focus,.bow:focus-visible{outline:none}
-.bow-hint{position:absolute;left:0;right:0;top:calc(50% + 54px);margin:0;z-index:4;pointer-events:none;font:500 .68rem/1 Cinzel,serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-lite);text-shadow:0 2px 10px #000;animation:bowHintPulse 2.4s ease-in-out infinite}
+.bow-hint{position:absolute;left:0;right:0;top:calc(50% + 44px);margin:0;z-index:4;pointer-events:none;display:flex;justify-content:center;animation:bowHintPulse 2.4s ease-in-out infinite}
+.bow-hint-card{position:relative;display:inline-flex;align-items:center;gap:10px;padding:8px 18px 8px 12px;border-radius:999px;border:1px solid #f6e4b4aa;background:linear-gradient(135deg,#10254df5,#091530f7);box-shadow:0 8px 26px #000a,0 0 0 4px #d4af5f1f,0 0 24px #d4af5f77;animation:bowHintGlow 2.4s ease-in-out infinite}
+.bow-hint-card::before{content:"";position:absolute;left:50%;top:-6px;width:11px;height:11px;translate:-50% 0;rotate:45deg;border-left:1px solid #f6e4b4aa;border-top:1px solid #f6e4b4aa;background:#0f2148}
+.bow-hint-tap{position:relative;display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 38%,#fff2cc,#d4af5f 58%,#9a742f);box-shadow:0 0 14px #d4af5f99;animation:bowHintTap 1.25s ease-in-out infinite}
+.bow-hint-tap svg{width:17px;height:17px;fill:none;stroke:#0a1633;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bow-hint-tap::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid #f6e4b4aa;animation:bowHintRing 1.8s ease-out infinite}
+.bow-hint-copy{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.05}
+.bow-hint-copy b{font:600 .72rem/1.15 Cinzel,serif;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-lite);text-shadow:0 0 12px #d4af5f99;white-space:nowrap}
+.bow-hint-copy span{font:italic 500 .8rem/1.2 'Cormorant Garamond',serif;letter-spacing:.06em;color:#f4ecd9;white-space:nowrap;margin-top:2px}
 html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
-@keyframes bowHintPulse{50%{opacity:.55}}
+@keyframes bowHintPulse{50%{opacity:.82}}
+@keyframes bowHintGlow{50%{border-color:#fff0c8;box-shadow:0 8px 30px #000a,0 0 0 6px #d4af5f33,0 0 32px #d4af5fbb}}
+@keyframes bowHintTap{0%,100%{transform:translateY(-1px) scale(1)}45%{transform:translateY(2px) scale(.9)}}
+@keyframes bowHintRing{0%{opacity:.9;transform:scale(.72)}70%,100%{opacity:0;transform:scale(1.8)}}
 .lightbeam{position:absolute;inset:-30% -10%;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,#fff5d1cc 0%,#e5be6a66 24%,transparent 68%);mix-blend-mode:screen;will-change:transform,opacity}
 .s{position:absolute;inset:0;z-index:5;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 28px;opacity:0;pointer-events:none;will-change:opacity,transform}
 .s .eyebrow{animation:none}
@@ -230,7 +241,7 @@ footer .wish{font:italic 400 1.2rem/1.5 'Cormorant Garamond',serif;color:#e8e0ce
       <div class="door" id="dr"><div class="door-panel"></div><div class="door-handle"></div><div class="door-num">27</div></div>
       <div class="ribbon" id="ribbon"></div>
       <svg class="bow" id="bow" viewBox="0 0 240 210" role="button" tabindex="0" aria-label="Tap to untie the bow and open the invitation"><g fill="#c8141f" stroke="#d4af5f" stroke-width="3" stroke-linejoin="round"><path d="M112 85L62 190l27-10 14 24 30-112z"/><path d="M128 85l50 105-27-10-14 24-30-112z"/><path d="M120 76C80 20 8 18 14 68s74 36 106 8z"/><path d="M120 76c40-56 112-58 106-8s-74 36-106 8z"/><rect x="98" y="54" width="44" height="44" rx="14" fill="#e0202f"/></g></svg>
-      <p class="bow-hint" id="bowHint">Tap To Bow Open.</p>
+      <p class="bow-hint" id="bowHint"><span class="bow-hint-card"><span class="bow-hint-tap" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12V5.5a1.5 1.5 0 013 0V12"/><path d="M15 12V10a1.5 1.5 0 013 0v6.5c0 3-2 5.5-5.5 5.5-2 0-3.5-.7-4.8-2.2L5 16.5a1.4 1.4 0 012-2l2 1.8V8a1.5 1.5 0 013 0"/></svg></span><span class="bow-hint-copy"><b>Tap the bow</b><span>to open the invitation</span></span></span></p>
     </div>
   </div>
 
@@ -546,7 +557,7 @@ function armChapterTimer(){
     const ch=inFilm?chapterAt():null;
     const to=inFilm?autoTarget(ch):inDetails?bottomTarget():null;
     if(to==null||Math.abs(to-scrollY)<3)return;
-    smoothAutoScroll(to,inDetails?"details":inFilm&&ch<3?"chapter":"normal");
+    smoothAutoScroll(to,inDetails?"details":inFilm?"chapter":"normal");
   },delay);
 }
 function smoothAutoScroll(to,mode="normal"){

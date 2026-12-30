@@ -252,17 +252,11 @@ footer .wish{font:italic 400 1.2rem/1.5 'Cormorant Garamond',serif;color:#e8e0ce
     <div class="inner cap"><p class="eyebrow">You are invited</p><h2>Step into the New Year with us</h2><div class="ornament" aria-hidden="true">✦</div><p class="date">Friday · 1 January 2027</p></div>
   </section>
 
-  <section class="s photo overlay" id="sc3" aria-label="Happy New Year 2027">
-    <div class="photo-bg" data-img="photo2"></div>
-    <div class="inner cap"><p class="eyebrow">Wishing you joy &amp; prosperity</p><div class="big-year gold-text">2027</div><h2>Happy New Year</h2><div class="footer-mark">Concord Footwear (Pvt) Ltd</div></div>
-  </section>
-
   <div class="rail" id="rail" role="navigation" aria-label="Invitation chapters">
     <button type="button" data-p="0" aria-label="Cover"></button>
     <button type="button" data-p="0.16" aria-label="Midnight"></button>
     <button type="button" data-p="0.42" aria-label="Oil lamp"></button>
     <button type="button" data-p="0.63" aria-label="Celebration"></button>
-    <button type="button" data-p="0.87" aria-label="Fireworks"></button>
   </div>
   <div id="bar" aria-hidden="true"></div>
 </div></div>
@@ -387,7 +381,6 @@ function tick(now){requestAnimationFrame(tick);
   if(!calm&&lamp>0){if(Math.random()<.6)embers.push({x:W*(.34+Math.random()*.32),y:H*.53,vx:(Math.random()-.5)*.4,vy:-.5-Math.random()*.8,life:1});
     for(let i=embers.length-1;i>=0;i--){const e=embers[i];e.x+=e.vx;e.y+=e.vy;e.life-=.012;if(e.life<=0){embers.splice(i,1);continue}
       g.globalAlpha=e.life*.8;g.fillStyle="#ffcf6b";g.beginPath();g.arc(e.x,e.y,1.2,0,7);g.fill()}}
-  if(!calm&&p>.74&&Math.random()<(p>.85?.09:.045))launch();
   for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.trail.push([r.x,r.y]);if(r.trail.length>9)r.trail.shift();r.x+=r.vx;r.y+=r.vy;r.vy+=.07;
     g.globalAlpha=.8;g.strokeStyle=r.color;g.lineWidth=1.6;g.beginPath();r.trail.forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.stroke();
     g.fillStyle="#fff";g.beginPath();g.arc(r.x,r.y,2,0,7);g.fill();
@@ -425,7 +418,7 @@ function draw(){
   ribbon.style.transform=`scaleX(${1-ribbonP})`;ribbon.style.opacity=1-ribbonP;
   l.style.transform=`rotateY(${-102*open}deg)`;r.style.transform=`rotateY(${102*open}deg)`;
   beam.style.opacity=Math.sin(Math.min(1,d)*Math.PI)*.9;beam.style.transform=`scale(${1+1.4*open})`;
-  const ranges=[[.07,.36],[.36,.56],[.56,.77],[.77,1.2]];
+  const ranges=[[.07,.36],[.36,.56],[.56,1.2]];
   sc.forEach((el,i)=>{const[a,b]=ranges[i],vis=clamp(Math.min(i?(p-a)/.035:1,(b-p)/.035));
     el.style.opacity=calm?(vis>.2?1:0):vis;
     el.style.transform=calm?"":`translateY(${(1-vis)*26}px)`;
@@ -443,7 +436,7 @@ function draw(){
   wk.forEach((w,i)=>w.style.opacity=clamp((p-.38-i*.025)/.02));
   bar.style.transform=`scaleX(${p})`;
   topbar.classList.toggle("solid",p>.08);
-  const active=p<.09?0:p<.36?1:p<.56?2:p<.77?3:4;
+  const active=p<.09?0:p<.36?1:p<.56?2:3;
   railBtns.forEach((b,i)=>b.classList.toggle("active",i===active));
 }
 measure();addEventListener("scroll",scheduleDraw,{passive:true});addEventListener("resize",()=>{resize();measure();scheduleDraw()});draw();

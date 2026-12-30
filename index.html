@@ -512,6 +512,7 @@ function startOpening(){
       root.style.scrollBehavior=prevBehavior;
       document.documentElement.classList.remove("locked");
       scheduleDraw();
+      armChapterTimer();
     }
   }
   requestAnimationFrame(step);
@@ -519,7 +520,74 @@ function startOpening(){
 $("#open").onclick=startOpening;
 bow.addEventListener("click",startOpening);
 bow.addEventListener("keydown",(e)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();startOpening();}});
-$$("#rail button").forEach(b=>b.onclick=()=>{if(!opened)return;const at=film.offsetHeight-stage.offsetHeight;window.scrollTo({top:at*parseFloat(b.dataset.p),behavior:calm?"auto":"smooth"})});
+$$("#rail button").forEach(b=>b.onclick=()=>{if(!opened)return;stopAuto();clearAutoTimer();const at=film.offsetHeight-stage.offsetHeight;window.scrollTo({top:at*parseFloat(b.dataset.p),behavior:calm?"auto":"smooth"});armChapterTimer()});
+
+const AUTO_IDLE_MS=4000;
+const detailsEl=document.querySelector(".details");
+let autoTimer=0,autoScrolling=false,autoRaf=0,autoToken=0,autoPrevBehavior=null;
+function chapterAt(){
+  const at=clamp((scrollY-filmTop)/filmTravel);
+  return at<.09?0:at<.36?1:at<.56?2:3;
+}
+function detailsTop(){return detailsEl?detailsEl.getBoundingClientRect().top+scrollY:filmTop+film.offsetHeight}
+function inFilmRange(){return scrollY>=filmTop-2&&scrollY<detailsTop()-2}
+function clearAutoTimer(){if(autoTimer){clearTimeout(autoTimer);autoTimer=0}}
+function stopAuto(){
+  autoToken++;
+  if(autoRaf){cancelAnimationFrame(autoRaf);autoRaf=0}
+  if(autoPrevBehavior!==null){document.documentElement.style.scrollBehavior=autoPrevBehavior;autoPrevBehavior=null}
+  autoScrolling=false;
+}
+function autoTarget(ch){
+  if(ch<3){const b=railBtns[ch+1];return b?filmTop+parseFloat(b.dataset.p)*filmTravel:null}
+  return detailsTop();
+}
+function armChapterTimer(){
+  clearAutoTimer();
+  if(!opened||opening||autoScrolling||!inFilmRange())return;
+  autoTimer=setTimeout(()=>{
+    autoTimer=0;
+    if(!opened||opening||autoScrolling||!inFilmRange())return;
+    const to=autoTarget(chapterAt());
+    if(to==null||Math.abs(to-scrollY)<3)return;
+    smoothAutoScroll(to);
+  },AUTO_IDLE_MS);
+}
+function smoothAutoScroll(to){
+  stopAuto();
+  clearAutoTimer();
+  const token=autoToken;
+  autoScrolling=true;
+  const from=scrollY;
+  const rootStyle=document.documentElement.style;
+  autoPrevBehavior=rootStyle.scrollBehavior;
+  rootStyle.scrollBehavior="auto";
+  const start=performance.now(),dur=calm?0:Math.min(1400,Math.max(800,600+Math.abs(to-from)*.12));
+  function finish(){
+    autoRaf=0;
+    if(token!==autoToken)return;
+    window.scrollTo({top:to,left:0,behavior:"auto"});
+    if(autoPrevBehavior!==null){rootStyle.scrollBehavior=autoPrevBehavior;autoPrevBehavior=null}
+    autoScrolling=false;
+    armChapterTimer();
+  }
+  if(!dur){finish();return}
+  function step(now){
+    if(token!==autoToken)return;
+    const t=Math.min(1,(now-start)/dur),e=t*t*(3-2*t);
+    window.scrollTo({top:from+(to-from)*e,left:0,behavior:"auto"});
+    if(t<1)autoRaf=requestAnimationFrame(step);
+    else finish();
+  }
+  autoRaf=requestAnimationFrame(step);
+}
+function interruptAuto(){
+  if(autoScrolling)stopAuto();
+  if(opened&&!opening)armChapterTimer();
+}
+["wheel","touchstart","pointerdown"].forEach(ev=>addEventListener(ev,interruptAuto,{passive:true}));
+addEventListener("keydown",e=>{if(openingKeys.has(e.key))interruptAuto()});
+addEventListener("scroll",()=>{if(!opened||opening||autoScrolling)return;armChapterTimer()},{passive:true});
 
 const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("in",e.isIntersecting)),{threshold:.15});
 $$(".reveal").forEach(el=>io.observe(el));

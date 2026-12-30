@@ -508,7 +508,7 @@ $("#open").onclick=startOpening;
 bow.addEventListener("click",startOpening);
 bow.addEventListener("keydown",(e)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();startOpening();}});
 
-const AUTO_IDLE_MS=4000,CHAPTER_P=[0,.16,.42,.63];
+const AUTO_IDLE_MS=4000,AUTO_BOTTOM_IDLE_MS=3000,CHAPTER_P=[0,.16,.42,.63];
 const detailsEl=document.querySelector(".details");
 let autoTimer=0,autoScrolling=false,autoRaf=0,autoToken=0,autoPrevBehavior=null;
 function chapterAt(){
@@ -517,6 +517,11 @@ function chapterAt(){
 }
 function detailsTop(){return detailsEl?detailsEl.getBoundingClientRect().top+scrollY:filmTop+film.offsetHeight}
 function inFilmRange(){return scrollY>=filmTop-2&&scrollY<detailsTop()-2}
+function inDetailsRange(){return scrollY>=detailsTop()-2}
+function bottomTarget(){
+  const doc=document.documentElement;
+  return Math.max(0,Math.max(doc.scrollHeight,document.body.scrollHeight)-innerHeight);
+}
 function clearAutoTimer(){if(autoTimer){clearTimeout(autoTimer);autoTimer=0}}
 function stopAuto(){
   autoToken++;
@@ -530,14 +535,17 @@ function autoTarget(ch){
 }
 function armChapterTimer(){
   clearAutoTimer();
-  if(!opened||opening||autoScrolling||!inFilmRange())return;
+  if(!opened||opening||autoScrolling)return;
+  const inFilm=inFilmRange(),inDetails=inDetailsRange();
+  if(!inFilm&&!inDetails)return;
+  const delay=inFilm?AUTO_IDLE_MS:AUTO_BOTTOM_IDLE_MS;
   autoTimer=setTimeout(()=>{
     autoTimer=0;
-    if(!opened||opening||autoScrolling||!inFilmRange())return;
-    const to=autoTarget(chapterAt());
+    if(!opened||opening||autoScrolling)return;
+    const to=inFilmRange()?autoTarget(chapterAt()):inDetailsRange()?bottomTarget():null;
     if(to==null||Math.abs(to-scrollY)<3)return;
     smoothAutoScroll(to);
-  },AUTO_IDLE_MS);
+  },delay);
 }
 function smoothAutoScroll(to){
   stopAuto();

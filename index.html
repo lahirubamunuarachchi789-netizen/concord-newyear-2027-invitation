@@ -296,12 +296,12 @@ footer .wish{font:italic 400 1.2rem/1.5 'Cormorant Garamond',serif;color:#e8e0ce
   </section>
 
   <section id="programme">
-    <div class="section-head reveal"><h2 class="title">Order of the day</h2><p class="programme-label">Programme</p><div class="ornament" aria-hidden="true">✦</div></div>
+    <div class="section-head reveal"><h2 class="title invite-title" id="orderTitle" aria-label="Order of the Day"><span id="orderTyped"></span><span class="type-caret" aria-hidden="true"></span></h2><p class="programme-label">Programme</p><div class="ornament" aria-hidden="true">✦</div></div>
     <ol id="plan" class="reveal"></ol>
   </section>
 
   <section id="venue-sec">
-    <div class="section-head reveal"><p class="eyebrow">Where to find us</p><h2 class="title">Venue</h2><div class="ornament" aria-hidden="true">✦</div></div>
+    <div class="section-head reveal"><p class="eyebrow">Where to find us</p><h2 class="title invite-title" id="venueTitle" aria-label="Venue"><span id="venueTyped"></span><span class="type-caret" aria-hidden="true"></span></h2><div class="ornament" aria-hidden="true">✦</div></div>
     <div class="venue-card reveal">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
       <h3 id="venue"></h3>
@@ -592,20 +592,24 @@ addEventListener("scroll",()=>{if(!opened||opening||autoScrolling)return;armChap
 
 const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("in",e.isIntersecting)),{threshold:.15});
 $$(".reveal").forEach(el=>io.observe(el));
-const inviteTitle=$("#inviteTitle"),inviteTyped=$("#inviteTyped"),inviteText="You are warmly invited";
-let inviteTimer=null,inviteStarted=false;
-function startInviteTyping(){
-  if(inviteStarted)return;inviteStarted=true;
-  if(calm){inviteTyped.textContent=inviteText;inviteTitle.classList.add("done");return}
-  let i=0;
-  inviteTimer=setInterval(()=>{
-    if(i>=inviteText.length){clearInterval(inviteTimer);inviteTimer=null;inviteTitle.classList.add("done");return}
-    inviteTyped.textContent=inviteText.slice(0,++i);
-  },55);
+function setupTypeTitle(titleId,typedId,text){
+  const titleEl=$("#"+titleId),typedEl=$("#"+typedId);
+  if(!titleEl||!typedEl)return;
+  let started=false,timer=null;
+  function start(){
+    if(started)return;started=true;
+    if(calm){typedEl.textContent=text;titleEl.classList.add("done");return}
+    let i=0;
+    timer=setInterval(()=>{
+      if(i>=text.length){clearInterval(timer);timer=null;titleEl.classList.add("done");return}
+      typedEl.textContent=text.slice(0,++i);
+    },55);
+  }
+  new IntersectionObserver((es,ob)=>{if(es[0].isIntersecting){start();ob.disconnect()}},{threshold:.4}).observe(titleEl);
 }
-if(inviteTitle){
-  new IntersectionObserver((es,ob)=>{if(es[0].isIntersecting){startInviteTyping();ob.disconnect()}},{threshold:.4}).observe(inviteTitle);
-}
+setupTypeTitle("inviteTitle","inviteTyped","You are warmly invited");
+setupTypeTitle("orderTitle","orderTyped","Order of the Day");
+setupTypeTitle("venueTitle","venueTyped","Venue");
 
 const eventDate=new Date("2027-01-01T10:00:00+05:30").getTime();
 function countdown(){const diff=eventDate-Date.now();

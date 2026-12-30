@@ -299,12 +299,26 @@ const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
 const clamp=x=>Math.max(0,Math.min(1,x)),easeOut=x=>1-Math.pow(1-clamp(x),3),film=$("#film"),stage=$("#stage");
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let p=0,midnightDone=false,soundOn=false,ac=null;
-const song=$("#song");let songStarted=false,opening=false,openT=0,opened=false;
+const song=$("#song");let songStarted=false,songEnding=false,opening=false,openT=0,opened=false;
 function playSong(){
-  if(songStarted)return;songStarted=true;
-  song.volume=0;song.loop=true;song.currentTime=0;
-  const play=song.play(); if(play&&play.catch) play.catch(()=>{songStarted=false;});
-  let v=0;const fade=setInterval(()=>{v=Math.min(1,v+0.04);song.volume=v;if(v>=1)clearInterval(fade);},120);
+  if(songStarted||songEnding)return;
+  songStarted=true;song.loop=true;song.currentTime=0;song.volume=0;
+  const play=song.play();
+  if(play&&play.catch)play.catch(()=>{songStarted=false;});
+  let v=0;const fade=setInterval(()=>{
+    if(!songStarted||songEnding||song.paused){clearInterval(fade);return}
+    v=Math.min(1,v+0.04);song.volume=v;
+    if(v>=1)clearInterval(fade);
+  },120);
+}
+function stopSong(){
+  if(!songStarted||songEnding)return;
+  songStarted=false;songEnding=true;
+  let v=song.volume;
+  const fade=setInterval(()=>{
+    v=Math.max(0,v-0.05);song.volume=v;
+    if(v<=0.001){clearInterval(fade);song.pause();songEnding=false}
+  },120);
 }
 
 for(let i=0;i<12;i++){const t=document.createElement("i");t.style.transform=`rotate(${i*30}deg)`;$("#ticks").append(t)}
@@ -390,7 +404,7 @@ function draw(){
   const open=Math.max(scrollOpen,easeOut(d));
   cover.style.opacity=1-clamp((Math.max(p,auto*.2)-.10)/.03);
   const bowDrop=150*u*u;const bowRot=18*u;const bowScale=1+.15*u;
-  bow.style.transform=`translateY(${bowDrop}px) rotate(${bowRot}deg) scale(${bowScale})`;bow.style.opacity=1-easeOut(u);
+  bow.style.transform=`translateY(${bowDrop}px) rotate(${bowRot}deg) scale(${bowScale})`;bow.style.opacity=1-u;
   const ribbonP=Math.max(clamp((p-.02)/.06),clamp((auto-.05)/.35));
   ribbon.style.transform=`scaleX(${1-ribbonP})`;ribbon.style.opacity=1-ribbonP;
   l.style.transform=`rotateY(${-102*open}deg)`;r.style.transform=`rotateY(${102*open}deg)`;
@@ -418,22 +432,33 @@ function draw(){
   railBtns.forEach((b,i)=>b.classList.toggle("active",i===active));
 }
 measure();addEventListener("scroll",scheduleDraw,{passive:true});addEventListener("resize",()=>{resize();measure();scheduleDraw()});draw();
-window.addEventListener("scroll",()=>{if(!songStarted)return;const nearBottom=(window.innerHeight+scrollY)>=document.body.offsetHeight-40;if(nearBottom){let v=song.volume;const f=setInterval(()=>{v=Math.max(0,v-0.05);song.volume=v;if(v===0){song.pause();clearInterval(f)}},120);songStarted=false;}},{passive:true});
+window.addEventListener("scroll",()=>{
+  if(!songStarted||songEnding)return;
+  const nearBottom=(innerHeight+scrollY)>=document.documentElement.scrollHeight-40;
+  if(nearBottom)stopSong();
+},{passive:true});
 function startOpening(){
   if(opening||opened)return;
   opening=true;playSong();chime();
   $("#open").disabled=true;$("#open").style.opacity="0";$("#open").style.pointerEvents="none";
   bow.style.pointerEvents="none";
-  const target=filmTop+filmTravel*0.20;
-  const start=performance.now(),dur=calm?200:2200;
+  const target=filmTop+filmTravel*0.16;
+  const start=performance.now(),dur=calm?200:2400;
   const startScroll=scrollY;
+  const root=document.documentElement,prevBehavior=root.style.scrollBehavior;
+  root.style.scrollBehavior="auto";
   function step(now){
     const t=Math.min(1,(now-start)/dur);
-    openT=1-Math.pow(1-t,3);
+    openT=t*t*(3-2*t);
     const sy=startScroll+(target-startScroll)*openT;
-    window.scrollTo(0,sy);
+    window.scrollTo({top:sy,left:0,behavior:"auto"});
     if(t<1){requestAnimationFrame(step)}
-    else{opening=false;opened=true;openT=1;window.scrollTo(0,target);}
+    else{
+      opening=false;opened=true;openT=1;
+      window.scrollTo({top:target,left:0,behavior:"auto"});
+      root.style.scrollBehavior=prevBehavior;
+      scheduleDraw();
+    }
   }
   requestAnimationFrame(step);
 }

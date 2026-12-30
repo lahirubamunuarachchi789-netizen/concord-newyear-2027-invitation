@@ -71,7 +71,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-lite);outline-
 .door-handle{position:absolute;top:50%;width:12px;height:56px;border-radius:8px;background:var(--foil);box-shadow:0 2px 10px #0009,0 0 14px #d4af5f55}
 #dl .door-handle{right:28px;translate:0 -50%}#dr .door-handle{left:28px;translate:0 -50%}
 .ribbon{position:absolute;left:0;right:0;top:calc(50% - 20px);height:40px;background:linear-gradient(#8d0d18,#e22534 38%,#b3121f 72%,#760912);border-block:2px solid var(--gold);box-shadow:0 8px 24px #0008;z-index:2}
-.bow{position:absolute;left:50%;top:calc(50% - 74px);width:220px;margin-left:-110px;z-index:3;filter:drop-shadow(0 10px 10px #0009)}
+.bow{position:absolute;left:50%;top:calc(50% - 74px);width:220px;margin-left:-110px;z-index:3;filter:drop-shadow(0 10px 10px #0009);pointer-events:auto;cursor:pointer;transition:filter .3s}
+.bow:hover{filter:drop-shadow(0 10px 14px #000c) brightness(1.06)}
+.bow:focus-visible{outline:2px solid var(--gold-lite);outline-offset:6px;border-radius:8px}
 .lightbeam{position:absolute;inset:-30% -10%;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,#fff5d1cc 0%,#e5be6a66 24%,transparent 68%);mix-blend-mode:screen;will-change:transform,opacity}
 .s{position:absolute;inset:0;z-index:5;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 28px;opacity:0;pointer-events:none;will-change:opacity,transform}
 .s .eyebrow{animation:none}
@@ -213,7 +215,7 @@ footer .wish{font:italic 400 1.2rem/1.5 'Cormorant Garamond',serif;color:#e8e0ce
       <div class="door" id="dl"><div class="door-panel"></div><div class="door-handle"></div><div class="door-num">20</div></div>
       <div class="door" id="dr"><div class="door-panel"></div><div class="door-handle"></div><div class="door-num">27</div></div>
       <div class="ribbon" id="ribbon"></div>
-      <svg class="bow" id="bow" viewBox="0 0 240 210"><g fill="#c8141f" stroke="#d4af5f" stroke-width="3" stroke-linejoin="round"><path d="M112 85L62 190l27-10 14 24 30-112z"/><path d="M128 85l50 105-27-10-14 24-30-112z"/><path d="M120 76C80 20 8 18 14 68s74 36 106 8z"/><path d="M120 76c40-56 112-58 106-8s-74 36-106 8z"/><rect x="98" y="54" width="44" height="44" rx="14" fill="#e0202f"/></g></svg>
+      <svg class="bow" id="bow" viewBox="0 0 240 210" role="button" tabindex="0" aria-label="Tap to untie the bow and open the invitation"><g fill="#c8141f" stroke="#d4af5f" stroke-width="3" stroke-linejoin="round"><path d="M112 85L62 190l27-10 14 24 30-112z"/><path d="M128 85l50 105-27-10-14 24-30-112z"/><path d="M120 76C80 20 8 18 14 68s74 36 106 8z"/><path d="M120 76c40-56 112-58 106-8s-74 36-106 8z"/><rect x="98" y="54" width="44" height="44" rx="14" fill="#e0202f"/></g></svg>
     </div>
   </div>
 
@@ -289,6 +291,7 @@ footer .wish{font:italic 400 1.2rem/1.5 'Cormorant Garamond',serif;color:#e8e0ce
   <p class="wish">May the year ahead bring health, happiness and continued success to you and your loved ones.</p>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<audio id="song" src="Song.mp3" preload="auto"></audio>
 <script>
 const venue="Concord Footwear premises", form="",
 plan=[["10.00","Arrival and welcome"],["10.30","Lighting of the oil lamp"],["10.45","New Year message from management"],["11.15","Milk rice and cake cutting"],["11.45","Fun activities"],["12.30","Traditional New Year feast"]];
@@ -296,6 +299,27 @@ const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
 const clamp=x=>Math.max(0,Math.min(1,x)),easeOut=x=>1-Math.pow(1-clamp(x),3),film=$("#film"),stage=$("#stage");
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let p=0,midnightDone=false,soundOn=false,ac=null;
+const song=$("#song");let songStarted=false,songEnding=false,opening=false,openT=0,opened=false;
+function playSong(){
+  if(songStarted||songEnding)return;
+  songStarted=true;song.loop=true;song.currentTime=0;song.volume=0;
+  const play=song.play();
+  if(play&&play.catch)play.catch(()=>{songStarted=false;});
+  let v=0;const fade=setInterval(()=>{
+    if(!songStarted||songEnding||song.paused){clearInterval(fade);return}
+    v=Math.min(1,v+0.04);song.volume=v;
+    if(v>=1)clearInterval(fade);
+  },120);
+}
+function stopSong(){
+  if(!songStarted||songEnding)return;
+  songStarted=false;songEnding=true;
+  let v=song.volume;
+  const fade=setInterval(()=>{
+    v=Math.max(0,v-0.05);song.volume=v;
+    if(v<=0.001){clearInterval(fade);song.pause();songEnding=false}
+  },120);
+}
 
 for(let i=0;i<12;i++){const t=document.createElement("i");t.style.transform=`rotate(${i*30}deg)`;$("#ticks").append(t)}
 for(const[t,n]of plan){const li=document.createElement("li"),b=document.createElement("b"),sp=document.createElement("span");b.textContent=t;sp.textContent=n;li.append(b,sp);$("#plan").append(li)}
@@ -373,10 +397,16 @@ function draw(){
   p=clamp((scrollY-filmTop)/filmTravel);
   if(p===lastP)return;
   lastP=p;
-  const u=clamp(p/.045),d=clamp((p-.02)/.11),open=easeOut(d);
-  cover.style.opacity=1-clamp((p-.10)/.03);
-  bow.style.transform=`translateY(${150*u*u}px) rotate(${18*u}deg) scale(${1+.3*u})`;bow.style.opacity=1-u;
-  ribbon.style.transform=`scaleX(${1-clamp((p-.02)/.06)})`;ribbon.style.opacity=1-clamp((p-.02)/.06);
+  const scrollU=clamp(p/.045),scrollD=clamp((p-.02)/.11),scrollOpen=easeOut(scrollD);
+  const auto=(opening||opened)?openT:0;
+  const u=Math.max(scrollU,auto);
+  const d=Math.max(scrollD,clamp((auto-.1)/.8));
+  const open=Math.max(scrollOpen,easeOut(d));
+  cover.style.opacity=1-clamp((Math.max(p,auto*.2)-.10)/.03);
+  const bowDrop=150*u*u;const bowRot=18*u;const bowScale=1+.15*u;
+  bow.style.transform=`translateY(${bowDrop}px) rotate(${bowRot}deg) scale(${bowScale})`;bow.style.opacity=1-u;
+  const ribbonP=Math.max(clamp((p-.02)/.06),clamp((auto-.05)/.35));
+  ribbon.style.transform=`scaleX(${1-ribbonP})`;ribbon.style.opacity=1-ribbonP;
   l.style.transform=`rotateY(${-102*open}deg)`;r.style.transform=`rotateY(${102*open}deg)`;
   beam.style.opacity=Math.sin(Math.min(1,d)*Math.PI)*.9;beam.style.transform=`scale(${1+1.4*open})`;
   const ranges=[[.07,.36],[.36,.56],[.56,.77],[.77,1.2]];
@@ -402,7 +432,39 @@ function draw(){
   railBtns.forEach((b,i)=>b.classList.toggle("active",i===active));
 }
 measure();addEventListener("scroll",scheduleDraw,{passive:true});addEventListener("resize",()=>{resize();measure();scheduleDraw()});draw();
-$("#open").onclick=()=>{chime();window.scrollTo({top:filmTop+stage.offsetHeight*.14,behavior:calm?"auto":"smooth"})};
+window.addEventListener("scroll",()=>{
+  if(!songStarted||songEnding)return;
+  const nearBottom=(innerHeight+scrollY)>=document.documentElement.scrollHeight-40;
+  if(nearBottom)stopSong();
+},{passive:true});
+function startOpening(){
+  if(opening||opened)return;
+  opening=true;playSong();chime();
+  $("#open").disabled=true;$("#open").style.opacity="0";$("#open").style.pointerEvents="none";
+  bow.style.pointerEvents="none";
+  const target=filmTop+filmTravel*0.16;
+  const start=performance.now(),dur=calm?200:2400;
+  const startScroll=scrollY;
+  const root=document.documentElement,prevBehavior=root.style.scrollBehavior;
+  root.style.scrollBehavior="auto";
+  function step(now){
+    const t=Math.min(1,(now-start)/dur);
+    openT=t*t*(3-2*t);
+    const sy=startScroll+(target-startScroll)*openT;
+    window.scrollTo({top:sy,left:0,behavior:"auto"});
+    if(t<1){requestAnimationFrame(step)}
+    else{
+      opening=false;opened=true;openT=1;
+      window.scrollTo({top:target,left:0,behavior:"auto"});
+      root.style.scrollBehavior=prevBehavior;
+      scheduleDraw();
+    }
+  }
+  requestAnimationFrame(step);
+}
+$("#open").onclick=startOpening;
+bow.addEventListener("click",startOpening);
+bow.addEventListener("keydown",(e)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();startOpening();}});
 $$("#rail button").forEach(b=>b.onclick=()=>{const at=film.offsetHeight-stage.offsetHeight;window.scrollTo({top:at*parseFloat(b.dataset.p),behavior:calm?"auto":"smooth"})});
 
 const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("in",e.isIntersecting)),{threshold:.15});

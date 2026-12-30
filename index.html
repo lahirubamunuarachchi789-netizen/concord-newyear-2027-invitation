@@ -88,6 +88,12 @@ html.locked #rail{pointer-events:none}
 .ornament{display:flex;align-items:center;gap:12px;color:var(--gold);font-size:12px;margin:6px 0 2px}
 .ornament::before,.ornament::after{content:"";width:44px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
 .ornament::after{background:linear-gradient(90deg,var(--gold),transparent)}
+.scroll-arrows{position:absolute;left:50%;bottom:24px;translate:-50% 0;z-index:3;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;filter:drop-shadow(0 0 10px #d4af5f66)}
+.scroll-arrows{filter:drop-shadow(0 0 12px #d4af5f99)}
+.scroll-arrows svg{width:28px;height:28px;fill:none;stroke:var(--gold-lite);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.4;animation:scrollCue 1.9s ease-in-out infinite}
+.scroll-arrows svg:nth-child(2){animation-delay:.24s}
+.scroll-arrows svg:nth-child(3){animation-delay:.48s}
+@keyframes scrollCue{0%,100%{opacity:.4;transform:translateY(7px)}40%{opacity:1;transform:translateY(0)}72%{opacity:.5;transform:translateY(-6px)}}
 .clock{position:relative;width:190px;height:190px;margin-bottom:22px;border-radius:50%;border:1px solid #d4af5f88;background:radial-gradient(circle at 50% 40%,#1a346a,#09142e 78%);box-shadow:0 16px 50px #0009,inset 0 0 30px #d4af5f22,0 0 0 8px #d4af5f12;display:grid;place-items:center}
 .clock::before{content:"";position:absolute;inset:9px;border-radius:50%;border:1px dashed #d4af5f55}
 .clock-ticks{position:absolute;inset:0}
@@ -190,7 +196,7 @@ footer .wish{font:italic 400 1.2rem/1.5 'Cormorant Garamond',serif;color:#e8e0ce
 .toast{position:fixed;left:50%;bottom:26px;translate:-50% 20px;z-index:80;padding:10px 22px;border-radius:30px;border:1px solid #d4af5f88;background:#0e1e42f2;color:var(--gold-lite);font:400 .85rem/1 Jost,sans-serif;box-shadow:0 10px 30px #0008;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s var(--ease)}
 .toast.show{opacity:1;translate:-50% 0}
 @media(max-width:400px){.facts{gap:6px}.fact{padding:12px 4px}.fact span{font-size:.76rem}ol::before{left:36px}li::before{left:33px}li{gap:14px}li b{min-width:52px}#stage>#rail{inset:50% 0 auto auto}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}.scroll-arrows svg{opacity:1;animation:none}}
 </style></head><body>
 <div class="grain" aria-hidden="true"></div>
 <header class="topbar" id="topbar">
@@ -229,6 +235,11 @@ footer .wish{font:italic 400 1.2rem/1.5 'Cormorant Garamond',serif;color:#e8e0ce
     <div class="spark-ring" id="ring" aria-hidden="true"></div>
     <div class="cal" id="cal"><b id="mon">December 2026</b><div class="date-wrap"><span id="num">31</span></div><small>Midnight approaches</small></div>
     <div class="cap"><div class="ornament" aria-hidden="true">✦</div><h2>A new beginning</h2><p>The year turns, and a fresh chapter awaits</p></div>
+    <div class="scroll-arrows" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>
+    </div>
   </section>
 
   <section class="s" id="sc1" aria-label="Lighting of the oil lamp">

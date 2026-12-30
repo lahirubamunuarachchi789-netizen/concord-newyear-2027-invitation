@@ -542,21 +542,22 @@ function armChapterTimer(){
   autoTimer=setTimeout(()=>{
     autoTimer=0;
     if(!opened||opening||autoScrolling)return;
-    const to=inFilmRange()?autoTarget(chapterAt()):inDetailsRange()?bottomTarget():null;
+    const inDetails=inDetailsRange();
+    const to=inFilmRange()?autoTarget(chapterAt()):inDetails?bottomTarget():null;
     if(to==null||Math.abs(to-scrollY)<3)return;
-    smoothAutoScroll(to);
+    smoothAutoScroll(to,inDetails);
   },delay);
 }
-function smoothAutoScroll(to){
+function smoothAutoScroll(to,slow=false){
   stopAuto();
   clearAutoTimer();
   const token=autoToken;
   autoScrolling=true;
-  const from=scrollY;
+  const from=scrollY,dist=Math.abs(to-from);
   const rootStyle=document.documentElement.style;
   autoPrevBehavior=rootStyle.scrollBehavior;
   rootStyle.scrollBehavior="auto";
-  const start=performance.now(),dur=calm?0:Math.min(1400,Math.max(800,600+Math.abs(to-from)*.12));
+  const start=performance.now(),dur=calm?0:slow?Math.max(6000,dist/.08):Math.min(1400,Math.max(800,600+dist*.12));
   function finish(){
     autoRaf=0;
     if(token!==autoToken)return;
